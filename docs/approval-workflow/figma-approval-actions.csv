@@ -1,0 +1,37 @@
+Flow,StepNo,CurrentStatus,Role,Screen,PrimaryAction,SecondaryActions,Validation,NextStatus,SystemAction,FigmaTrigger
+PurchaseRequest,1,draft,Requester,WF-00_Draft,SaveDraft,"Cancel",حداقل یک آیتم, draft,None,"OnClick Save -> toast ذخیره شد"
+PurchaseRequest,2,draft,Requester,WF-10_Submit,SubmitForReview,"EditDraft",تمام فیلدهای اجباری, pending,None,"OnClick Submit -> status=pending"
+PurchaseRequest,3,pending,ProcurementOfficer,WF-20_InitialReview,StartReview,"ReturnForEdit;Reject",دسترسی نقش تاییدکننده, reviewing,None,"OnClick StartReview -> status=reviewing"
+PurchaseRequest,4,reviewing,ProcurementOfficer,WF-30_ItemReview,ApproveAllItems,"ApprovePartial;RejectItems;RequestEdit",آیتم‌ها دارای مقدار معتبر, approved,None,"OnClick ApproveAll -> status=approved"
+PurchaseRequest,5,reviewing,ProcurementOfficer,WF-30_ItemReview,ApprovePartial,"RejectItems;RequestEdit",حداقل یک آیتم ApprovedQty داشته باشد, partially_approved,None,"OnClick Partial -> status=partially_approved"
+PurchaseRequest,6,approved,ProcurementOfficer,WF-40_FinalApproval,CreateQuotation,"Cancel",وجود تامین‌کننده, quotation_pending,Create Quotations,"OnClick CreateQuotation -> new quotation"
+PurchaseRequest,7,quotation_pending,ProcurementOfficer,WF-45_Quotation,SelectWinnerQuotation,"RejectAllQuotations",حداقل یک پیش‌فاکتور معتبر, quotation_accepted,None,"OnClick SelectWinner -> status=quotation_accepted"
+PurchaseRequest,8,quotation_accepted,WarehouseOperator,WF-50_Execute,RegisterPurchaseReceive,"Back",ثبت اقلام رسید و تاریخ انقضا, receive_registered,Create PurchaseReceive,"OnClick RegisterReceive -> status=receive_registered"
+PurchaseRequest,9,receive_registered,System,WF-50_Execute,AutoCreateInventoryDocuments,"None",None, executed,"Create InventoryDocuments + WarehouseTransaction(receive) + InventoryBalances+",Auto transition
+PurchaseRequest,10,executed,WarehouseOperator,WF-60_Close,CloseDocument,"Print;ExportPDF",عدم وجود مرحله باز, closed,None,"OnClick Close -> status=closed"
+RequestInternal,1,draft,Requester,WF-00_Draft,SaveDraft,"Cancel",حداقل یک آیتم, draft,None,"OnClick Save"
+RequestInternal,2,draft,Requester,WF-10_Submit,SubmitForReview,"EditDraft",فیلدهای الزامی کامل, pending,None,"OnClick Submit -> pending"
+RequestInternal,3,pending,WarehouseOperator,WF-20_InitialReview,StartReview,"ReturnForEdit;Reject",نقش مجاز, reviewing,None,"OnClick StartReview"
+RequestInternal,4,reviewing,WarehouseOperator,WF-30_ItemReview,ApproveRequest,"ApprovePartial;Reject",اعتبارسنجی موجودی مقصد, approved,None,"OnClick Approve"
+RequestInternal,5,reviewing,WarehouseOperator,WF-30_ItemReview,ApprovePartial,"Reject",ApprovedQty <= RequestedQty, partially_approved,None,"OnClick Partial Approve"
+RequestInternal,6,approved,WarehouseOperator,WF-50_Execute,CreateDraftDocument,"Cancel",وجود گیرنده معتبر, draft_created,Create Draft,"OnClick CreateDraft"
+RequestInternal,7,draft_created,Receiver,WF-55_Delivery,ConfirmReceive,"Dispute",تطابق اقلام تحویل, executed,"WarehouseTransaction(consumption/transfer)",OnClick ConfirmReceive
+RequestInternal,8,executed,WarehouseOperator,WF-60_Close,CloseDocument,"Print",تراکنش موفق, closed,None,"OnClick Close"
+Draft,1,created,WarehouseOperator,WF-10_Submit,SendToApprovalStep1,"EditDraft",وجود حداقل یک آیتم, pending_step_1,None,"OnClick Send -> step1"
+Draft,2,pending_step_1,Supervisor,WF-40_FinalApproval,ApproveStep,"Reject;RequestEdit",علت در رد اجباری, pending_step_2,None,"OnClick Approve -> next step"
+Draft,3,pending_step_2,FinanceApprover,WF-40_FinalApproval,ApproveFinal,"Reject",بررسی سقف مبلغ/قوانین, approved,None,"OnClick ApproveFinal -> approved"
+Draft,4,approved,WarehouseOperator,WF-50_Execute,ExecuteIssue,"Cancel",موجودی کافی, executed,"WarehouseTransaction(out) + InventoryBalances-",OnClick ExecuteIssue
+Draft,5,executed,Receiver,WF-55_Delivery,ConfirmReceipt,"ReportMismatch",ثبت تحویل گیرنده, closed,None,"OnClick ConfirmReceipt -> closed"
+StockTaking,1,open,WarehouseOperator,WF-ST-10,StartCounting,"Cancel",تعریف دوره انبارگردانی, counting,None,OnClick StartCounting
+StockTaking,2,counting,WarehouseOperator,WF-ST-20,SaveCountedQty,"Recount",CountedQty >= 0, reconciliation,None,OnClick SaveCountedQty
+StockTaking,3,reconciliation,Supervisor,WF-ST-30,ApproveDifferences,"RequestRecount",وجود اختلاف معتبر, adjustment_pending,None,OnClick ApproveDifferences
+StockTaking,4,adjustment_pending,Supervisor,WF-ST-40,ApproveAdjustment,"RejectAdjustment",علت اصلاح اجباری, executed,"WarehouseTransaction(adjust) + InventoryLedger",OnClick ApproveAdjustment
+StockTaking,5,executed,WarehouseOperator,WF-ST-50,CloseStockTaking,"ExportReport",نداشتن آیتم باز, closed,None,OnClick CloseStockTaking
+PurchaseReturn,1,draft,WarehouseOperator,WF-PR-10,SubmitReturn,"Cancel",اقلام برگشتی معتبر, pending,None,OnClick SubmitReturn
+PurchaseReturn,2,pending,ProcurementOfficer,WF-PR-20,ApproveReturn,"RejectReturn",علت در رد اجباری, approved,None,OnClick ApproveReturn
+PurchaseReturn,3,approved,WarehouseOperator,WF-PR-30,ExecuteReturn,"Back",ثبت مرجع برگشت, executed,"WarehouseTransaction(out-return)",OnClick ExecuteReturn
+PurchaseReturn,4,executed,WarehouseOperator,WF-PR-40,CloseReturn,"Print",تراکنش موفق, closed,None,OnClick CloseReturn
+SalesReturn,1,draft,WarehouseOperator,WF-SR-10,SubmitSalesReturn,"Cancel",اقلام معتبر, pending,None,OnClick SubmitSalesReturn
+SalesReturn,2,pending,Supervisor,WF-SR-20,ApproveSalesReturn,"RejectSalesReturn",تطابق سند مبنا, approved,None,OnClick ApproveSalesReturn
+SalesReturn,3,approved,WarehouseOperator,WF-SR-30,ExecuteSalesReturn,"Back",اعتبارسنجی انبار مقصد, executed,"WarehouseTransaction(in-return)",OnClick ExecuteSalesReturn
+SalesReturn,4,executed,WarehouseOperator,WF-SR-40,CloseSalesReturn,"Print",تراکنش موفق, closed,None,OnClick CloseSalesReturn
